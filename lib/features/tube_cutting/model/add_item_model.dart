@@ -32,6 +32,8 @@ class AddItemModel with _$AddItemModel {
 
     @JsonKey(name: 'final_quantity')
     int? finalQnty,
+    @JsonKey(name: 'override_counter')
+    int? overrideCounter,
   }) = _AddItemModel;
 
   factory AddItemModel.fromJson(Map<String, dynamic> json) =>

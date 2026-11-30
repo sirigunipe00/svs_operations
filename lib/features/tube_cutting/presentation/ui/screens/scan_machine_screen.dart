@@ -61,6 +61,8 @@ class _TubeCuttingScreenState extends State<TubeCuttingScreen> {
   final TextEditingController startReadingController = TextEditingController();
   final TextEditingController endReadingController = TextEditingController();
   final TextEditingController finalQtyController = TextEditingController();
+  final TextEditingController overrideCounterController =
+      TextEditingController();
   final TextEditingController rejectionCountController =
       TextEditingController();
   final TextEditingController scrapKgsController = TextEditingController();
@@ -86,6 +88,13 @@ class _TubeCuttingScreenState extends State<TubeCuttingScreen> {
 
   bool get _isMechInsertion =>
       widget.title.toLowerCase().contains('mesh insertion');
+
+  bool get _isBaffleInsertion =>
+      widget.title.toLowerCase().contains('baffle insertion');
+
+  bool get _showOverrideCounter =>
+      (_isBaffleInsertion || _isMechInsertion) &&
+      (context.user.roles?.overrideCounter == 1);
 
   bool get _showCutQuantity => _isTubeCutting || _isMechInsertion;
 
@@ -124,6 +133,7 @@ class _TubeCuttingScreenState extends State<TubeCuttingScreen> {
     startReadingController.dispose();
     endReadingController.dispose();
     finalQtyController.dispose();
+    overrideCounterController.dispose();
     rejectionCountController.dispose();
     scrapKgsController.dispose();
     super.dispose();
@@ -463,6 +473,15 @@ class _TubeCuttingScreenState extends State<TubeCuttingScreen> {
         context
             .read<CreateItemCubit>()
             .onValueChanged(finalQnty: trayQuantity.toInt());
+      }
+      if (_showOverrideCounter) {
+        final overrideCounterVal =
+            int.tryParse(overrideCounterController.text.trim());
+        if (overrideCounterVal != null) {
+          context
+              .read<CreateItemCubit>()
+              .onValueChanged(overrideCounter: overrideCounterVal);
+        }
       }
       context.read<CreateItemCubit>().save(true);
     }
@@ -2119,6 +2138,21 @@ class _TubeCuttingScreenState extends State<TubeCuttingScreen> {
               color: const Color(0xFF0C6ECB),
               isLoading: isReadingEndCounter,
               onTap: () => _capturePhoto(isStart: false),
+            ),
+          ],
+          if (_showOverrideCounter) ...[
+            const SizedBox(height: 14),
+            _buildFieldLabel('OVERRIDE COUNTER'),
+            const SizedBox(height: 6),
+            _buildInputField(
+              isReadOnly: false,
+              controller: overrideCounterController,
+              hint: 'Enter Override Counter',
+              onChanged: (val) {
+                context.read<CreateItemCubit>().onValueChanged(
+                      overrideCounter: int.tryParse(val.trim()),
+                    );
+              },
             ),
           ],
         ],

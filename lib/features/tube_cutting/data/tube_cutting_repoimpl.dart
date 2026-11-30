@@ -196,14 +196,18 @@ class TubeCuttingRepoimpl extends BaseApiRepository implements TubeCuttingRepo {
           "rejection_tray": model.rejectionTray,
           "rejection_counter": model.rejectionCounter,
           "custom_scrap_kgs": model.scrapKgs,
+          "final_quantity" : model.finalQnty,
+          "override_counter": model.overrideCounter,
           "rejection_tray_image": model.rejectionTrayImage,
           "counter_end_image": model.endImage,
-          "final_quantity" : model.finalQnty
         }),
         parser: (p0) {
           return p0['message']['message'] as String;
         },
       );
+
+
+      log('updateItem...:$config');
 
       final response = await post(config);
       return response.process((r) => right(r.data!));

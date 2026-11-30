@@ -30,6 +30,8 @@ mixin _$UserRoles {
   int get entry => throw _privateConstructorUsedError;
   @JsonKey(name: 'Show Operations in Mobile App', defaultValue: 0)
   int get operations => throw _privateConstructorUsedError;
+  @JsonKey(name: 'Override Counter in Mobile App', defaultValue: 0)
+  int get overrideCounter => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
@@ -51,7 +53,9 @@ abstract class $UserRolesCopyWith<$Res> {
       @JsonKey(name: 'Show Gate Entry in Mobile App', defaultValue: 0)
       int entry,
       @JsonKey(name: 'Show Operations in Mobile App', defaultValue: 0)
-      int operations});
+      int operations,
+      @JsonKey(name: 'Override Counter in Mobile App', defaultValue: 0)
+      int overrideCounter});
 }
 
 /// @nodoc
@@ -72,6 +76,7 @@ class _$UserRolesCopyWithImpl<$Res, $Val extends UserRoles>
     Object? exit = null,
     Object? entry = null,
     Object? operations = null,
+    Object? overrideCounter = null,
   }) {
     return _then(_value.copyWith(
       sfgOperations: null == sfgOperations
@@ -94,6 +99,10 @@ class _$UserRolesCopyWithImpl<$Res, $Val extends UserRoles>
           ? _value.operations
           : operations // ignore: cast_nullable_to_non_nullable
               as int,
+      overrideCounter: null == overrideCounter
+          ? _value.overrideCounter
+          : overrideCounter // ignore: cast_nullable_to_non_nullable
+              as int,
     ) as $Val);
   }
 }
@@ -115,7 +124,9 @@ abstract class _$$UserRolesImplCopyWith<$Res>
       @JsonKey(name: 'Show Gate Entry in Mobile App', defaultValue: 0)
       int entry,
       @JsonKey(name: 'Show Operations in Mobile App', defaultValue: 0)
-      int operations});
+      int operations,
+      @JsonKey(name: 'Override Counter in Mobile App', defaultValue: 0)
+      int overrideCounter});
 }
 
 /// @nodoc
@@ -134,6 +145,7 @@ class __$$UserRolesImplCopyWithImpl<$Res>
     Object? exit = null,
     Object? entry = null,
     Object? operations = null,
+    Object? overrideCounter = null,
   }) {
     return _then(_$UserRolesImpl(
       sfgOperations: null == sfgOperations
@@ -156,6 +168,10 @@ class __$$UserRolesImplCopyWithImpl<$Res>
           ? _value.operations
           : operations // ignore: cast_nullable_to_non_nullable
               as int,
+      overrideCounter: null == overrideCounter
+          ? _value.overrideCounter
+          : overrideCounter // ignore: cast_nullable_to_non_nullable
+              as int,
     ));
   }
 }
@@ -173,7 +189,9 @@ class _$UserRolesImpl extends _UserRoles {
       @JsonKey(name: 'Show Gate Entry in Mobile App', defaultValue: 0)
       required this.entry,
       @JsonKey(name: 'Show Operations in Mobile App', defaultValue: 0)
-      required this.operations})
+      required this.operations,
+      @JsonKey(name: 'Override Counter in Mobile App', defaultValue: 0)
+      required this.overrideCounter})
       : super._();
 
   factory _$UserRolesImpl.fromJson(Map<String, dynamic> json) =>
@@ -194,10 +212,13 @@ class _$UserRolesImpl extends _UserRoles {
   @override
   @JsonKey(name: 'Show Operations in Mobile App', defaultValue: 0)
   final int operations;
+  @override
+  @JsonKey(name: 'Override Counter in Mobile App', defaultValue: 0)
+  final int overrideCounter;
 
   @override
   String toString() {
-    return 'UserRoles(sfgOperations: $sfgOperations, fgOperations: $fgOperations, exit: $exit, entry: $entry, operations: $operations)';
+    return 'UserRoles(sfgOperations: $sfgOperations, fgOperations: $fgOperations, exit: $exit, entry: $entry, operations: $operations, overrideCounter: $overrideCounter)';
   }
 
   @override
@@ -212,13 +233,15 @@ class _$UserRolesImpl extends _UserRoles {
             (identical(other.exit, exit) || other.exit == exit) &&
             (identical(other.entry, entry) || other.entry == entry) &&
             (identical(other.operations, operations) ||
-                other.operations == operations));
+                other.operations == operations) &&
+            (identical(other.overrideCounter, overrideCounter) ||
+                other.overrideCounter == overrideCounter));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode => Object.hash(
-      runtimeType, sfgOperations, fgOperations, exit, entry, operations);
+  int get hashCode => Object.hash(runtimeType, sfgOperations, fgOperations,
+      exit, entry, operations, overrideCounter);
 
   @JsonKey(ignore: true)
   @override
@@ -245,7 +268,9 @@ abstract class _UserRoles extends UserRoles {
       @JsonKey(name: 'Show Gate Entry in Mobile App', defaultValue: 0)
       required final int entry,
       @JsonKey(name: 'Show Operations in Mobile App', defaultValue: 0)
-      required final int operations}) = _$UserRolesImpl;
+      required final int operations,
+      @JsonKey(name: 'Override Counter in Mobile App', defaultValue: 0)
+      required final int overrideCounter}) = _$UserRolesImpl;
   const _UserRoles._() : super._();
 
   factory _UserRoles.fromJson(Map<String, dynamic> json) =
@@ -266,6 +291,9 @@ abstract class _UserRoles extends UserRoles {
   @override
   @JsonKey(name: 'Show Operations in Mobile App', defaultValue: 0)
   int get operations;
+  @override
+  @JsonKey(name: 'Override Counter in Mobile App', defaultValue: 0)
+  int get overrideCounter;
   @override
   @JsonKey(ignore: true)
   _$$UserRolesImplCopyWith<_$UserRolesImpl> get copyWith =>

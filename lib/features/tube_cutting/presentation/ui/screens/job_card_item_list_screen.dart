@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:svs_operations/core/app_router/app_route.dart';
@@ -475,9 +477,11 @@ class _JobCardItemListScreenState extends State<JobCardItemListScreen> {
   }
 
   Widget _buildRunningCard(ChildStatusModel item) {
+    log('item..:$item');
     final machineName = item.machineId?.isNotEmpty == true
         ? item.machineId!
-        : (item.name?.isNotEmpty == true ? item.name! : 'Machine');
+        : '--';
+        // : (item.name?.isNotEmpty == true ? item.name! : 'Machine');
 
     final parts = <String>[];
     if (item.trayId != null && item.trayId!.trim().isNotEmpty) {
@@ -626,7 +630,8 @@ class _JobCardItemListScreenState extends State<JobCardItemListScreen> {
     print('item..:$item');
     final machine = item.machineId?.isNotEmpty == true
         ? item.machineId!
-        : (item.name?.isNotEmpty == true ? item.name! : '');
+        : '--';
+        // : (item.name?.isNotEmpty == true ? item.name! : '');
 
     final inputTray = item.trayId?.trim() ?? '';
     final outputTray = item.outputTray?.trim() ?? '';

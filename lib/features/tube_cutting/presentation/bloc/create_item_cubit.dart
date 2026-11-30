@@ -35,7 +35,8 @@ class CreateItemCubit extends AppBaseCubit<CreateItemState> {
     int? cutQty,
     String? rejectiontray,
     double? scrapKgs,
-    int? finalQnty
+    int? finalQnty,
+    int? overrideCounter,
   }) async {
     final form = state.form;
     final startImg = startImage.isNull
@@ -67,7 +68,8 @@ class CreateItemCubit extends AppBaseCubit<CreateItemState> {
         rejectionTrayImage: rejectimg ?? form.rejectionTrayImage,
         rejectionTray: rejectiontray ?? form.rejectionTray,
         scrapKgs: scrapKgs ?? form.scrapKgs,
-        finalQnty: finalQnty ?? form.finalQnty
+        finalQnty: finalQnty ?? form.finalQnty,
+        overrideCounter: overrideCounter ?? form.overrideCounter,
         );
       
     emitSafeState(state.copyWith(form: newForm));

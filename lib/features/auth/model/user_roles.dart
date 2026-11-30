@@ -12,6 +12,7 @@ class UserRoles with _$UserRoles {
     @JsonKey(name: 'Show Gate Exit in Mobile App', defaultValue: 0)  required int exit,
     @JsonKey(name: 'Show Gate Entry in Mobile App',defaultValue: 0) required int entry,
     @JsonKey(name: 'Show Operations in Mobile App',defaultValue: 0) required int operations,
+    @JsonKey(name: 'Override Counter in Mobile App', defaultValue: 0) required int overrideCounter,
   }) = _UserRoles;
 
   factory UserRoles.fromJson(Map<String, dynamic> json) =>
