@@ -252,6 +252,11 @@ class AppRouteConfig {
                                                     ..request(workorder.name),
                                             ),
                                             BlocProvider(
+                                              create: (context) =>
+                                                  TubeCuttingBlocProvider.get()
+                                                      .trayQuantityCubit(),
+                                            ),
+                                            BlocProvider(
                                                 create: (_) =>
                                                     $sl.get<CreateItemCubit>()),
                                           ],

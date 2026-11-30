@@ -126,6 +126,36 @@ class TubeCuttingRepoimpl extends BaseApiRepository implements TubeCuttingRepo {
   }
 
   @override
+  AsyncValueOf<String> getTrayQuantity(String trayName) async {
+    return await executeSafely(() async {
+      final config = RequestConfig(
+        url: Urls.getList,
+        reqParams: {
+          "doctype": "Tray Master",
+          "filters": [
+            ["name", "=", trayName],
+          ],
+          "fields": ["tray_quantity"],
+        },
+        parser: (p0) {
+          log('getTrayQuantity...:$p0');
+          final message = p0['message'] as List<dynamic>;
+          if (message.isEmpty) {
+            throw Exception('Tray $trayName not found');
+          }
+          // Raw value as text. Empty when the Tray Master has no quantity.
+          // (Null data is treated as a failure by ApiResponse, so we don't return null here.)
+          final qty = (message.first as Map)['tray_quantity'];
+          return qty?.toString().trim() ?? '';
+        },
+      );
+
+      final response = await get(config);
+      return response.process((r) => right(r.data!));
+    });
+  }
+
+  @override
   AsyncValueOf<String> createItem(AddItemModel model) async {
     return await executeSafely(() async {
       final config = RequestConfig(

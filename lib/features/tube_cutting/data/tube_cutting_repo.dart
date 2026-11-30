@@ -14,4 +14,5 @@ abstract interface class TubeCuttingRepo {
   AsyncValueOf<String> createItem(AddItemModel model);
   AsyncValueOf<String> updateItem(AddItemModel model);
   AsyncValueOf<List<ChildStatusModel>> getChildStatus(String jobCard);
+  AsyncValueOf<String> getTrayQuantity(String trayName);
 }

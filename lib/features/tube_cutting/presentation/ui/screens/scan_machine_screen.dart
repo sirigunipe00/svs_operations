@@ -17,6 +17,13 @@ import 'package:svs_operations/widgets/app_error_widget.dart';
 import 'package:svs_operations/widgets/dialogs/app_dialogs.dart';
 import 'package:svs_operations/widgets/loading_indicator.dart';
 
+// Result of fetching the input tray's quantity. The quantity itself may be
+// null when the tray has none; the whole result is null only on failure.
+class _TrayQuantityResult {
+  const _TrayQuantityResult(this.quantity);
+  final double? quantity;
+}
+
 class TubeCuttingScreen extends StatefulWidget {
   final String title;
   final String selectedFilter;
@@ -419,8 +426,17 @@ class _TubeCuttingScreenState extends State<TubeCuttingScreen> {
 
     if (!mounted) return;
 
-    // Show popup dialog with start reading, end reading, final qnty (end - start), and scrap count
-    final confirmed = await _showCompleteConfirmationDialog(operationStatus);
+    // No counter scan and no manual final qty entry: final qty is the
+    // tray quantity of the input tray (Tray Master)
+    double? trayQuantity;
+    if (_usesTrayQuantity(operationStatus)) {
+      final trayResult = await _fetchInputTrayQuantity();
+      if (!mounted || trayResult == null) return;
+      trayQuantity = trayResult.quantity;
+    }
+
+    final confirmed =
+        await _showCompleteConfirmationDialog(operationStatus, trayQuantity);
 
     if (confirmed == true && mounted) {
       final endReadingVal = int.tryParse(endReadingController.text.trim());
@@ -443,8 +459,72 @@ class _TubeCuttingScreenState extends State<TubeCuttingScreen> {
               .onValueChanged(finalQnty: calculatedFinalQty.toInt());
         }
       }
+      if (trayQuantity != null) {
+        context
+            .read<CreateItemCubit>()
+            .onValueChanged(finalQnty: trayQuantity.toInt());
+      }
       context.read<CreateItemCubit>().save(true);
     }
+  }
+
+  bool _usesTrayQuantity(OperationScanModel operationStatus) =>
+      operationStatus.isCounterScan != 1 && operationStatus.isQntyEntry != 1;
+
+  // Input tray used for this operation (in-progress child, else scanned tray)
+  String? get _inputTrayName {
+    final fromChild = _currentActiveChildItem?.trayId?.trim();
+    if (fromChild != null && fromChild.isNotEmpty) return fromChild;
+    final scanned = machine2?.trim();
+    if (scanned != null && scanned.isNotEmpty) return scanned;
+    return null;
+  }
+
+  // Fetches Tray Master -> tray_quantity for the input tray.
+  // Returns null (and shows an error) if it could not be fetched.
+  Future<_TrayQuantityResult?> _fetchInputTrayQuantity() async {
+    final trayName = _inputTrayName;
+    if (trayName == null) {
+      _showSnack('Input tray not found');
+      return null;
+    }
+
+    final cubit = context.read<TrayQuantity>();
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const PopScope(
+        canPop: false,
+        child: Center(child: LoadingIndicator()),
+      ),
+    );
+    await cubit.request(trayName);
+    if (!mounted) return null;
+    Navigator.of(context, rootNavigator: true).pop();
+
+    return cubit.state.maybeWhen(
+      success: (text) {
+        final trimmed = text.trim();
+        // Missing quantity -> null, shown as '--' in the dialog
+        return _TrayQuantityResult(
+          trimmed.isEmpty ? null : double.tryParse(trimmed),
+        );
+      },
+      failure: (failure) {
+        _showSnack(failure.error);
+        return null;
+      },
+      orElse: () => null,
+    );
+  }
+
+  void _showSnack(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   }
 
   // Final qty for counter-scan operations:
@@ -470,7 +550,8 @@ class _TubeCuttingScreenState extends State<TubeCuttingScreen> {
   // Confirmation dialog showing Start/End Reading (if counter scan required),
   // the entered Final Qnty, and Scrap Count (if rejection required)
   Future<bool?> _showCompleteConfirmationDialog(
-      OperationScanModel operationStatus) {
+      OperationScanModel operationStatus,
+      [double? trayQuantity]) {
     final bool showReadings = operationStatus.isCounterScan == 1;
     final bool showScrap = operationStatus.isRejection == 1;
 
@@ -491,10 +572,13 @@ class _TubeCuttingScreenState extends State<TubeCuttingScreen> {
 
     // Counter scan: final qty = end reading - start reading - scrap count.
     // Otherwise: the value entered by the user.
+    // No counter scan and no final qty entry: tray quantity of the input tray.
     final num? finalQty = showReadings
         ? _calculateCounterFinalQty(operationStatus)
-        : (num.tryParse(finalQtyController.text.trim()) ??
-            context.read<CreateItemCubit>().state.form.finalQnty);
+        : (_usesTrayQuantity(operationStatus)
+            ? trayQuantity
+            : (num.tryParse(finalQtyController.text.trim()) ??
+                context.read<CreateItemCubit>().state.form.finalQnty));
 
     final double? scrapKgVal =
         double.tryParse(scrapKgsController.text.trim()) ??

@@ -21,6 +21,9 @@ typedef OperationStatusState = NetworkRequestState<OperationScanModel>;
 typedef ChildItemStatus = NetworkRequestCubit<List<ChildStatusModel>, String>;
 typedef ChildItemStatusState = NetworkRequestState<List<ChildStatusModel>>;
 
+typedef TrayQuantity = NetworkRequestCubit<String, String>;
+typedef TrayQuantityState = NetworkRequestState<String>;
+
 // typedef CreateItemCubit = NetworkRequestCubit<String, AddItemModel>;
 // typedef CreateItemState = NetworkRequestState<String>;
 
@@ -46,6 +49,9 @@ class TubeCuttingBlocProvider {
 
 
   ChildItemStatus childStatusCubit() => ChildItemStatus(onRequest: (params, state) => repo.getChildStatus(params!));
+
+  TrayQuantity trayQuantityCubit() =>
+      TrayQuantity(onRequest: (params, state) => repo.getTrayQuantity(params!));
 
   // CreateItemCubit createItemCubit() => CreateItemCubit(onRequest: (params, state) => repo.createItem(params!));
 
